@@ -18,7 +18,7 @@
   irr_pct             投入部位的年化內部報酬率（%），定義同 value_curves.py
   n_buys_above_final  12 次買進中，成交價（VWAP）高於期末收盤價的次數
 
-驗證（執行時以 assert 檢查）：day_of_month = 1 的期末報酬、最大回撤與 IRR 須與 value_curves.csv 的
+驗證（執行時以 assert 檢查）：day_of_month = 1 的期末報酬、最大回撤與 IRR 須與 value_curves 的
 dca_0050 相同（差 < 1e-6）。
 
 執行：python -m sinopac.report.dca_schedule_check
@@ -105,12 +105,17 @@ def main() -> None:
     tab = pd.DataFrame(rows)
 
     # 驗證：每月 1 日（順延）＝正文的每月首個交易日
-    ref = pd.read_csv(OUT / "value_curves.csv").set_index("path").loc["dca_0050"]
+    OUT.mkdir(parents=True, exist_ok=True)
+    if (OUT / "value_curves.csv").exists():
+        ref = pd.read_csv(OUT / "value_curves.csv").set_index("path").loc["dca_0050"]
+    else:
+        metrics = vcm.etf_metrics(vcm.etf_series()["dca_0050"])
+        ref = {k + "_pct": metrics[k] * 100 for k in ("total_return", "max_drawdown", "irr")}
     base = tab.set_index("day_of_month").loc[1]
     for col, want in [("total_return_pct", ref["total_return_pct"]), ("max_drawdown_pct", ref["max_drawdown_pct"]),
                       ("irr_pct", ref["irr_pct"])]:
         assert abs(base[col] - want) < 1e-6, (col, base[col], want)
-    print("驗證：每月 1 日的三項數字與 value_curves.csv 的 dca_0050 相同")
+    print("驗證：每月 1 日的三項數字與 value_curves 的 dca_0050 相同")
 
     tab.to_csv(OUT / "dca_schedule_check.csv", index=False)
     with pd.option_context("display.width", 200):

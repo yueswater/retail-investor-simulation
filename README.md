@@ -14,7 +14,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12%2B-E60012?style=flat-square&labelColor=2B2B2B)
 ![CMake](https://img.shields.io/badge/CMake-3.20%2B-E60012?style=flat-square&labelColor=2B2B2B)
 ![C 測試](https://img.shields.io/badge/C%20%E6%B8%AC%E8%A9%A6-19%20passed-E60012?style=flat-square&labelColor=2B2B2B)
-![Python 測試](https://img.shields.io/badge/Python%20%E6%B8%AC%E8%A9%A6-454%20passed-E60012?style=flat-square&labelColor=2B2B2B)
+![Python 測試](https://img.shields.io/badge/Python%20%E6%B8%AC%E8%A9%A6-458%20passed-E60012?style=flat-square&labelColor=2B2B2B)
 
 本研究以兩個語言模型模擬臺股散戶交易，檢驗處分效果與樂透股偏好，並估計保留交割資金後再投資的損益。
 
@@ -40,6 +40,15 @@ make verify
 | 表 2、3、7 與圖 3 | [偏誤檢定](python/src/sinopac/bias/) | 模擬決策、持股、候選股及權息調整報酬 |
 | 圖 2 與表 4、9、10 | [績效與扣款日](python/src/sinopac/report/) | 成交、每日帳戶、基金行情及股利 |
 | 表 5、6、11 | [餘款再投資](python/src/sinopac/cash/) | 現金收支、原始帳本與基金行情 |
+
+## 資料格式與檢查
+
+先讀 [資料取得與欄位規格](docs/inputs.md)，再依 [輸入結構定義](python/src/sinopac/input_schema.json) 整理檔案。只重算附錄 E 時，準備 0050 行情和股利兩份 Parquet 即可。
+
+```bash
+uv run python -m sinopac.check_inputs --group dca
+uv run python -m sinopac.report.dca_schedule_check
+```
 
 ## 完整重算
 

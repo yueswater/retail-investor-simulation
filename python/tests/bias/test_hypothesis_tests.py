@@ -315,8 +315,15 @@ def test_exploratory_regression_on_persona_scores(tmp_path):
     assert len(skipped) == len(ht.PAIRED_METRICS) and skipped["note"].str.contains("skipped: n = 19").all()
 
 
-def test_persona_scores_follow_the_config_category_order():
-    scores = ht.load_persona_scores(ht.DEFAULT_PERSONAS_CSV, ht.DEFAULT_PERSONA_DISTRIBUTIONS)
+def test_persona_scores_follow_the_config_category_order(tmp_path):
+    sample = tmp_path / "personas.csv"
+    sample.write_text(
+        'agent_id,age,education,household_income,household_type\n'
+        'demographic-01,between 20 and 30 years old,senior high school or vocational high school,'
+        '"between NT$587,000 and NT$882,000",a nuclear family of parents and unmarried children\n',
+        encoding="utf-8",
+    )
+    scores = ht.load_persona_scores(sample, ht.DEFAULT_PERSONA_DISTRIBUTIONS)
     row = scores.set_index("agent_id").loc["demographic-01"]
     # demographic-01: 20-30 years old (1st), senior high school (3rd), NT$587,000-882,000 (2nd quintile)
     assert (row["age"], row["education"], row["household_income"]) == (1, 3, 2)

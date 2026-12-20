@@ -32,6 +32,7 @@ default-groups = ["dev", "ml", "notebooks"]
 where = ["python/src"]
 
 [tool.setuptools.package-data]
+"sinopac" = ["input_schema.json"]
 "sinopac.cash" = ["native/*"]
 
 [tool.pytest.ini_options]

@@ -1,0 +1,460 @@
+{
+  "metadata/tej/etf_0050_daily.parquet": {
+    "group": "dca",
+    "key": [
+      "date"
+    ],
+    "columns": {
+      "date": "date32[day]",
+      "market": "string",
+      "ticker": "string",
+      "open": "decimal128(18, 4)",
+      "high": "decimal128(18, 4)",
+      "low": "decimal128(18, 4)",
+      "close": "decimal128(18, 4)",
+      "volume_shares": "int64",
+      "turnover_twd": "int64",
+      "vwap": "decimal128(18, 4)"
+    }
+  },
+  "metadata/tej/etf_0050_cash_dividends.parquet": {
+    "group": "dca",
+    "key": [
+      "ticker",
+      "ex_date"
+    ],
+    "columns": {
+      "ticker": "string",
+      "ex_date": "date32[day]",
+      "payment_date": "date32[day]",
+      "cash_per_share": "decimal128(18, 4)",
+      "distribution_type": "string",
+      "period_start": "date32[day]",
+      "period_end": "date32[day]",
+      "announce_date": "date32[day]",
+      "last_transfer_date": "date32[day]",
+      "prev_close": "decimal128(18, 4)",
+      "ex_reference_price": "decimal128(18, 4)"
+    }
+  },
+  "metadata/tej/sbl_trades.parquet": {
+    "group": "lending",
+    "key": [
+      "date",
+      "ticker",
+      "sequence"
+    ],
+    "columns": {
+      "date": "date32[day]",
+      "ticker": "string",
+      "sequence": "int32",
+      "method": "string",
+      "lots": "int64",
+      "fee_rate_pct": "double",
+      "close": "decimal128(18, 4)",
+      "return_date": "date32[day]",
+      "loan_days": "int32"
+    }
+  },
+  "metadata/tej/sbl_balance.parquet": {
+    "group": "lending",
+    "key": [
+      "date",
+      "ticker",
+      "market"
+    ],
+    "columns": {
+      "date": "date32[day]",
+      "ticker": "string",
+      "market": "string",
+      "close": "decimal128(18, 4)",
+      "total_borrowed_kshares": "int64",
+      "total_returned_kshares": "int64",
+      "total_balance_kshares": "int64",
+      "total_balance_value_twd": "int64",
+      "exchange_borrowed_kshares": "int64",
+      "exchange_returned_kshares": "int64",
+      "exchange_balance_kshares": "int64",
+      "exchange_balance_value_twd": "int64",
+      "broker_borrowed_kshares": "int64",
+      "broker_returned_kshares": "int64",
+      "broker_balance_kshares": "int64",
+      "broker_balance_value_twd": "int64"
+    }
+  },
+  "metadata/market/daily_prices.parquet": {
+    "group": "market",
+    "key": [
+      "date",
+      "market",
+      "ticker"
+    ],
+    "columns": {
+      "date": "date32[day]",
+      "market": "string",
+      "ticker": "string",
+      "open": "decimal128(18, 4)",
+      "high": "decimal128(18, 4)",
+      "low": "decimal128(18, 4)",
+      "close": "decimal128(18, 4)",
+      "volume_shares": "int64",
+      "turnover_twd": "int64",
+      "vwap": "decimal128(18, 4)",
+      "source_file": "string",
+      "source_table": "int64",
+      "source_row": "int64"
+    }
+  },
+  "metadata/market/market_indices.parquet": {
+    "group": "market",
+    "key": [
+      "date",
+      "market",
+      "index_code"
+    ],
+    "columns": {
+      "index_code": "string",
+      "market": "string",
+      "date": "date32[day]",
+      "open": "decimal128(18, 4)",
+      "high": "decimal128(18, 4)",
+      "low": "decimal128(18, 4)",
+      "close": "decimal128(18, 4)",
+      "published_at": "string",
+      "source_file": "string",
+      "source_row": "int64",
+      "price_validation_status": "string",
+      "publication_time_status": "string",
+      "point_in_time_ready": "bool"
+    }
+  },
+  "metadata/market/warmup_daily_prices.parquet": {
+    "group": "market",
+    "key": [
+      "date",
+      "market",
+      "ticker"
+    ],
+    "columns": {
+      "date": "date32[day]",
+      "market": "string",
+      "ticker": "string",
+      "open": "decimal128(18, 4)",
+      "high": "decimal128(18, 4)",
+      "low": "decimal128(18, 4)",
+      "close": "decimal128(18, 4)",
+      "volume_shares": "int64",
+      "turnover_twd": "int64",
+      "vwap": "decimal128(18, 4)",
+      "source_file": "string",
+      "source_table": "int64",
+      "source_row": "int64"
+    }
+  },
+  "metadata/market/warmup_market_indices.parquet": {
+    "group": "market",
+    "key": [
+      "date",
+      "market",
+      "index_code"
+    ],
+    "columns": {
+      "index_code": "string",
+      "market": "string",
+      "date": "date32[day]",
+      "open": "decimal128(18, 4)",
+      "high": "decimal128(18, 4)",
+      "low": "decimal128(18, 4)",
+      "close": "decimal128(18, 4)",
+      "published_at": "string",
+      "source_file": "string",
+      "source_row": "int64",
+      "price_validation_status": "string",
+      "publication_time_status": "string",
+      "point_in_time_ready": "bool"
+    }
+  },
+  "lottery_max/monthly_full.csv": {
+    "group": "max",
+    "key": [
+      "decision_month",
+      "market",
+      "ticker"
+    ],
+    "columns": {
+      "market": "text",
+      "ticker": "text",
+      "formation_month": "YYYYMM",
+      "n_rows": "integer",
+      "n_returns": "integer",
+      "first_date": "YYYYMMDD",
+      "last_date": "YYYYMMDD",
+      "max1": "number",
+      "max5": "number",
+      "decision_month": "YYYYMM",
+      "complete_returns": "text",
+      "max5_defined": "text"
+    }
+  },
+  "lottery_max/{run}_visible.parquet": {
+    "group": "max",
+    "key": [
+      "agent_id",
+      "trade_date",
+      "market",
+      "ticker"
+    ],
+    "columns": {
+      "ticker": "string",
+      "market": "string",
+      "ret_1d": "double",
+      "vol_rel": "double",
+      "stale": "bool",
+      "close": "double",
+      "cash_twd": "double",
+      "held_shares": "int64",
+      "one_share_cost_twd": "double",
+      "eligible_at_close": "bool",
+      "agent_id": "string",
+      "trade_date": "int64"
+    }
+  },
+  "run_records/{run}_daily_accounts.parquet": {
+    "group": "ledger",
+    "key": [
+      "date",
+      "agent_id"
+    ],
+    "columns": {
+      "date": "date32[day]",
+      "agent_id": "string",
+      "group": "string",
+      "initial_capital_twd": "double",
+      "cash_twd": "double",
+      "receivable_twd": "double",
+      "holdings_value_twd": "double",
+      "account_value_twd": "double",
+      "n_positions": "int32",
+      "buy_amount_twd": "double",
+      "sell_amount_twd": "double",
+      "commission_twd": "double",
+      "tax_twd": "double",
+      "net_trade_cash_twd": "double",
+      "n_buys": "int32",
+      "n_sells": "int32",
+      "dividend_entitled_twd": "double",
+      "dividend_cash_twd": "double",
+      "realized_pnl_cum_twd": "double"
+    }
+  },
+  "run_records/{run}_daily_positions.parquet": {
+    "group": "ledger",
+    "key": [
+      "date",
+      "agent_id",
+      "market",
+      "ticker"
+    ],
+    "columns": {
+      "date": "date32[day]",
+      "agent_id": "string",
+      "ticker": "string",
+      "market": "string",
+      "shares": "int64",
+      "average_cost_twd": "double",
+      "close_twd": "double",
+      "close_date": "date32[day]",
+      "market_value_twd": "double"
+    }
+  },
+  "run_records/{run}/accounts_final.csv": {
+    "group": "ledger",
+    "key": [
+      "account_id"
+    ],
+    "columns": {
+      "account_id": "text",
+      "cash_balance": "integer",
+      "reserved_cash": "integer",
+      "realized_pnl": "integer"
+    }
+  },
+  "run_records/{run}/call_usage.csv": {
+    "group": "ledger",
+    "key": [
+      "id"
+    ],
+    "columns": {
+      "id": "text",
+      "experiment_id": "text",
+      "agent_id": "text",
+      "date": "YYYY-MM-DD",
+      "model_id": "text",
+      "reasoning_effort": "text",
+      "input_tokens": "text",
+      "output_tokens": "text",
+      "latency_ms": "text",
+      "retry_count": "text",
+      "status": "text",
+      "created_at": "text"
+    }
+  },
+  "run_records/{run}/corporate_action_ledger.csv": {
+    "group": "ledger",
+    "key": [
+      "account_id",
+      "event_id"
+    ],
+    "columns": {
+      "account_id": "text",
+      "event_id": "text",
+      "ticker": "text",
+      "market": "text",
+      "action_type": "text",
+      "ex_date": "YYYYMMDD",
+      "applied_on": "YYYYMMDD",
+      "status": "text",
+      "needs_review": "text",
+      "note": "text",
+      "shares_held": "integer",
+      "shares_after": "text",
+      "new_ticker": "text",
+      "new_market": "text",
+      "new_shares": "text",
+      "fractional_shares_dropped_e12": "text",
+      "average_cost_before": "text",
+      "average_cost_after": "text",
+      "cost_basis_before": "text",
+      "cost_basis_after": "text",
+      "cash_per_share_e12": "text",
+      "cash_entitlement": "text",
+      "indicative_cash_entitlement": "text",
+      "final_amount_announced_date": "YYYYMMDD",
+      "payment_date": "YYYYMMDD",
+      "cash_credited": "text",
+      "paid_on": "YYYYMMDD"
+    }
+  },
+  "run_records/{run}/corporate_action_progress.csv": {
+    "group": "ledger",
+    "key": [
+      "account_id",
+      "market"
+    ],
+    "columns": {
+      "account_id": "text",
+      "market": "text",
+      "last_applied_date": "YYYYMMDD",
+      "tracking_started_after": "YYYYMMDD or 0"
+    }
+  },
+  "run_records/{run}/decision_orders.csv": {
+    "group": "ledger",
+    "key": [
+      "agent_id",
+      "trade_date",
+      "order_index"
+    ],
+    "columns": {
+      "experiment_id": "text",
+      "agent_id": "text",
+      "trade_date": "YYYYMMDD",
+      "order_index": "integer",
+      "market": "text",
+      "ticker": "text",
+      "side": "text",
+      "shares": "integer",
+      "reason": "text"
+    }
+  },
+  "run_records/{run}/decisions.csv": {
+    "group": "ledger",
+    "key": [
+      "agent_id",
+      "date"
+    ],
+    "columns": {
+      "experiment_id": "text",
+      "agent_id": "text",
+      "date": "YYYY-MM-DD",
+      "model_id": "text",
+      "model_version": "text",
+      "prompt_version": "text",
+      "input_snapshot_hash": "text",
+      "reasoning_effort": "text",
+      "parsed_response": "text",
+      "input_tokens": "text",
+      "output_tokens": "text",
+      "latency_ms": "text",
+      "status": "text"
+    }
+  },
+  "run_records/{run}/initial_capital.csv": {
+    "group": "ledger",
+    "key": [
+      "agent_id"
+    ],
+    "columns": {
+      "experiment_id": "text",
+      "agent_id": "text",
+      "initial_capital_scaled": "integer"
+    }
+  },
+  "run_records/{run}/orders.csv": {
+    "group": "ledger",
+    "key": [
+      "order_id"
+    ],
+    "columns": {
+      "order_id": "text",
+      "client_order_id": "text",
+      "account_id": "text",
+      "ticker": "text",
+      "market": "text",
+      "side": "text",
+      "lot_type": "text",
+      "shares": "integer",
+      "trade_date": "YYYYMMDD",
+      "settlement_date": "YYYYMMDD",
+      "status": "text",
+      "reject_reason": "text"
+    }
+  },
+  "run_records/{run}/positions_final.csv": {
+    "group": "ledger",
+    "key": [
+      "account_id",
+      "ticker",
+      "market"
+    ],
+    "columns": {
+      "account_id": "text",
+      "ticker": "text",
+      "market": "text",
+      "shares": "integer",
+      "average_cost": "integer"
+    }
+  },
+  "run_records/{run}/trades.csv": {
+    "group": "ledger",
+    "key": [
+      "trade_id"
+    ],
+    "columns": {
+      "trade_id": "text",
+      "order_id": "text",
+      "account_id": "text",
+      "ticker": "text",
+      "market": "text",
+      "side": "text",
+      "shares": "integer",
+      "execution_price": "integer",
+      "gross_amount": "integer",
+      "commission": "integer",
+      "tax": "integer",
+      "net_cash_delta": "integer",
+      "realized_pnl_delta": "integer",
+      "settlement_date": "YYYYMMDD"
+    }
+  }
+}
