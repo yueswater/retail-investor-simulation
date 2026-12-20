@@ -1,0 +1,28 @@
+# 交易規則。C 程式不讀這個檔：預設值寫在 src/config.c 的 trading_config_default()，
+# 這裡是對照用的文件。要改某次執行的設定，用括號裡的環境變數啟動 bank_server。
+# 手續費下限與零股規則也寫在 prompts/system.md 給 agent 看，改數字時兩邊要一起改。
+
+# 對照設定的期初資金，所有 agent 相同。要逐個 agent 指定，見 config/capital.yaml
+# 與環境變數 CAPITAL_TABLE_PATH。
+initial_cash_twd: 10000000
+allow_margin: false
+allow_short: false
+force_trade: false
+quarterly_turnover_requirement: false
+
+commission_rate: 0.001425
+sell_transaction_tax_rate: 0.003
+
+# 手續費下限（2026-11-28 新增，數值待確認）。
+# 依據：台灣券商單筆手續費的常見下限是 20 元；永豐金證券大戶投的零股下限是 1 元、整股 20 元。
+# 這裡不套用任何手續費折扣，費率用法定上限 0.1425%。
+minimum_commission_twd: 20            # 委託股數滿一張（1,000 股）以上（MIN_COMMISSION_TWD）
+minimum_commission_odd_lot_twd: 1     # 委託股數未滿一張（MIN_COMMISSION_ODD_LOT_TWD）
+round_lot_shares: 1000
+
+settlement:
+  execution_price: vwap_t1
+  allow_same_day_round_trip: false
+  # 2026-11-28 起開放零股：委託股數可以是任意正整數（ALLOW_ODD_LOT=false 可關閉）。
+  # 成交價仍用 T+1 的日均價。實際的零股是盤中分次集合競價，流動性較差，這裡沒有模擬。
+  odd_lot_supported: true

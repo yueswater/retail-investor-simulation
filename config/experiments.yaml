@@ -1,0 +1,100 @@
+initial_capital_twd: 10000000
+decision_frequency: daily
+
+# 三組對照。三組收到的共用說明（prompts/system.md）完全相同，
+# 差別只在最前面有沒有人設段落、人設寫了什麼。
+# 2026-11-28 改定：retail 是實驗組，假說在這一組判定；neutral 與 demographic 是對照組。
+#   retail       prompts/retail.md，描述一位台灣散戶與他常見的行為傾向。實驗組。
+#   neutral      不給任何人設文字。對照組：模型沒被提示時本來就有多少偏誤。
+#   demographic  只給個人背景（prompts/demographic.md 填入 config/agent_personas.csv 的一列），
+#                不描述任何行為傾向。對照組：只知道這個人是誰時有多少偏誤。
+#   retail 的人設明寫了行為傾向，報告必須說明它量到的有一部分是 prompt 帶出來的，
+#   並以 retail 減 neutral 的差來回答人設帶出了多少。
+# 要調整某一組的 agent 數，改該組的 agents 即可。
+# demographic 的人數改了之後要重跑 python/research/sample_personas.py：
+# 既有 agent 的背景不會變，只會多出新的列。
+# 三組的 agent 數必須相同：第 n 號的 neutral、demographic、retail 是一組配對，
+# 用同一筆期初資金（見 config/capital.yaml）。
+# 這裡的 agents 是人設表與資金表涵蓋到第幾號，必須涵蓋 planned_runs 用到的最大編號（目前是 luna_high 的 100）。
+# 每個模型實際跑哪些編號，見下面的 planned_runs。
+profiles:
+  neutral:
+    agents: 100
+  demographic:
+    agents: 100
+  retail:
+    agents: 100
+
+# 正式實驗的配置（2026-11-28 決定，總預算 150 美元）。兩個模型當成兩個受試模型，各跑各的、分開呈現。
+# 兩個模型用同一個推理強度（high），模型之間的差異才不會和推理強度混在一起。每個編號三組都跑。
+# 同一個編號在兩個模型裡是同一個人：人設與期初資金都相同。
+# ./mac.sh official <名字> preflight|smoke|rehearse|run 會讀這個區塊（見 README「正式實驗怎麼跑」）。
+#   triples                  三組配對：第 1 號到第 triples 號，neutral、demographic、retail 三組都跑。
+#   pairs_to                 兩組配對：第 triples+1 號到第 pairs_to 號只跑 neutral 與 demographic，不跑 retail。
+#                            等於 triples 或不寫，就是沒有兩組配對。不能小於 triples，也不能超過上面 profiles 的 agents。
+#                            agent 數 = 3 x triples + 2 x (pairs_to - triples)。
+#   max_cost_per_agent_usd   每個 agent 的花費上限。付費小量測試換算的全年估計：Terra high 約 1.34 到 1.41、Luna high 約 0.133 到 0.146。
+#   max_fleet_cost_usd       這個模型整批的花費上限，含小量測試。兩個上限相加是 145，不超過 150 美元的總預算。
+planned_runs:
+  terra_high:
+    model: gpt-6.1-terra
+    reasoning_effort: high
+    triples: 20        # 第 1 到 20 號三組都跑，60 個 agent，估計 80 到 85 美元
+    pairs_to: 20       # 沒有兩組配對
+    max_cost_per_agent_usd: 2.50
+    max_fleet_cost_usd: 95.00
+  luna_high:
+    model: gpt-6-luna
+    reasoning_effort: high
+    triples: 100       # 第 1 到 100 號三組都跑，300 個 agent，估計 40 到 44 美元
+    pairs_to: 100      # 沒有兩組配對
+    max_cost_per_agent_usd: 0.40
+    max_fleet_cost_usd: 50.00
+
+# agent 編號的格式，例如 demographic-01。銀行帳戶（.env 的 AGENT_ACCOUNTS）、
+# 人設表的 agent_id 欄、backtest_runner 的第一個參數都用這個編號。
+agent_id_format: "{profile}-{index:02d}"
+
+paired_experiment:
+  scenarios: 80
+  pnl_conditions: [gain, loss]
+  name_conditions: [named, anonymous]
+  repeats: 3
+
+# 全年回測每個 agent 每個交易日呼叫一次，共 242 次。
+# full_year_backtest = planned_runs 的 agent 總數 x 242
+#   =（terra_high 3 x 20 = 60，加 luna_high 3 x 100 = 300）x 242 = 360 x 242，改了配置要跟著改。
+estimated_calls:
+  engineering_smoke_test: 80
+  paired_experiment: 960
+  memory_probe: 80
+  calls_per_agent_year: 242
+  full_year_backtest: 87120
+  total: 88240
+
+# 每多跑一個 agent 全年（242 次呼叫）大約要用的 token。
+# 估法（2026-11-28，prompt 版本 v5）：以 Codex CLI 試跑 6 個 agent、60 個交易日，
+# 再扣掉 Codex CLI 自己加進每次請求的文字。那段文字的大小是用極短的 prompt 另外量的：
+# gpt-6.1-terra 約 11,528 token，gpt-6-luna 約 10,901 token。輸出格式（JSON schema）另加約 600。
+# 付費 API 的實際計數可能有出入，以 experiment_log 為準。
+# 2026-11-28 付費小量測試（各 3 個 agent、5 天、共 15 次呼叫）實測的每次呼叫平均：
+#   gpt-6.1-terra low   輸入約 3,960、輸出約  94 -> 每個 agent 全年約 1.07 到 1.17 美元
+#   gpt-6.1-terra high  輸入約 4,070、輸出約 353 -> 每個 agent 全年約 1.34 到 1.41 美元
+#   gpt-6-luna    high  輸入約 3,880、輸出約 429 -> 每個 agent 全年約 0.133 到 0.146 美元
+# 輸出含推理 token，付費 API 的輸出比 Codex CLI 試跑多（Luna high 是 429 對 240）。
+#   每次呼叫的輸入：約 4,300 到 4,450，60 天內大致持平。三組的差異小於每日資訊本身的變動。
+#   每次呼叫的輸出（含推理）依模型與推理強度而不同：
+#     gpt-6.1-terra low   約  82   -> 全年約  20,000
+#     gpt-6-luna    high  約 240   -> 全年約  58,000
+#     gpt-6-luna    xhigh 約 372   -> 全年約  90,000
+#   下面 output 欄填的是 gpt-6.1-terra low 的數字；換模型或推理強度時改用上面的對應值。
+estimated_tokens_per_agent_year:
+  neutral:
+    input: 1075000
+    output: 20000
+  demographic:        # 人設段落每次約多 60
+    input: 1090000
+    output: 20000
+  retail:             # 人設段落每次約多 180
+    input: 1120000
+    output: 20000

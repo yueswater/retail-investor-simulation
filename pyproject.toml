@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sinopac"
+version = "1.0.0"
+description = "臺股散戶交易模擬與研究重現套件：ETL、行為偏誤檢定、閒置資金模擬與報告表圖"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "duckdb",
+    "matplotlib",
+    "numpy",
+    "openpyxl",
+    "pandas",
+    "pyarrow",
+    "pyyaml",
+    "scipy",
+    "statsmodels",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+ml = ["scikit-learn", "lightgbm", "catboost"]
+notebooks = ["ipykernel", "jupyterlab", "jupytext", "nbconvert"]
+
+[tool.uv]
+default-groups = ["dev", "ml", "notebooks"]
+
+[tool.setuptools.packages.find]
+where = ["python/src"]
+
+[tool.setuptools.package-data]
+"sinopac.cash" = ["native/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]
+pythonpath = ["python/src"]

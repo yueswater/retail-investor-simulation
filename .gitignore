@@ -1,0 +1,49 @@
+# 建置與環境
+build/
+build.log
+.venv/
+.deps/
+.cache/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+
+# 機密與本機狀態
+.env
+*.db
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+data/raw/
+data/staging/
+data/normalized/
+data/dryrun/
+data/codex*/
+data/**/*.log
+
+# 系統檔
+.DS_Store
+
+# 資料與重算輸出預設留在本機。既有的受追蹤檔案仍可更新。
+/data/**
+/results/**
+/docs/validation/corporate-action-review-*.md
+*.zip
+*.xlsx
+*.parquet
+*.csv
+*.csv.gz
+*.sqlite3
+
+*.ipynb
+*.log
+*.db*
+*.arrow
+*.feather
+*.jsonl
+*.tsv
+*.pkl
+config/*.meta.json

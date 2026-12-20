@@ -1,0 +1,123 @@
+# demographic 組的背景分布。python/research/sample_personas.py 讀這個檔，
+# 依固定亂數種子抽樣，把結果寫到 table_path。回測時 runner 只讀那張表，不讀這個檔。
+#
+# 填寫規則
+# 1. 每個變數的數字必須來自官方公布的統計表，照表上的數字填，不要自己估計或內插。
+#    weight 可以填人數或百分比（用 unit 註明），腳本會自己換算成機率。
+# 2. 只能用 backtest_start（config/market.yaml，目前是 2025-11-26）之前已公布的期別。
+#    published_date 填該期別實際公布的日期，腳本會檢查。
+# 3. 找不到官方來源的變數，把 status 改成 excluded。腳本不會抽它，
+#    prompts/demographic.md 裡用到它的那一行也會自動省略。
+# 4. status 還是 pending 的變數只要有一個，腳本就拒絕抽樣，不會產生表。
+# 5. label 是直接填進模板的英文文字，寫「這個人是誰」，不要寫「這個人會怎麼做」。
+#    例：年齡的 label 寫成 "between 30 and 39 years old"，填進去就是
+#    "You are between 30 and 39 years old."
+#
+# 目前各變數是分開獨立抽樣的（只用邊際分布）。如果官方表有交叉統計
+# （例如年齡 x 所得），而且你想保留變數之間的相關，要先擴充腳本，現在還不支援。
+
+seed: 20251126
+template_path: prompts/demographic.md
+table_path: config/agent_personas.csv
+
+variables:
+  # 原始檔與 SHA-256 在 data/raw/demographics/（不進版控），下載日 2026-11-28。
+  age:
+    status: ready
+    # 0--19 歲與「其他(法人)」兩欄沒有列入：未成年帳戶通常由法定代理人操作，法人不是個人。
+    population: "在證券商開立證券帳戶的自然人，20 歲以上（集中市場累計開戶人數，男女合計）"
+    source:
+      agency: "臺灣證券交易所"
+      table: "投資人開戶數年齡分布統計表"
+      period: "民國114年10月"
+      # 該表註明每月第 1 個營業交易日更新；114 年 11 月的第 1 個營業日是 11 月 3 日。
+      published_date: "2025-11-03"
+      url: "https://www.twse.com.tw/zh/trading/statistics/list02-264.html?date=20251001"
+    unit: count
+    categories:
+      - label: "between 20 and 30 years old"
+        weight: 1747393
+      - label: "between 31 and 40 years old"
+        weight: 2216881
+      - label: "between 41 and 50 years old"
+        weight: 2595529
+      - label: "between 51 and 60 years old"
+        weight: 2325719
+      - label: "61 years old or older"
+        weight: 4022346
+
+  education:
+    status: ready
+    # 母體是全體所得收入者，不是股票投資人；官方沒有投資人的教育程度統計。
+    population: "臺灣地區全體所得收入者（113 年家庭收支調查）"
+    source:
+      agency: "行政院主計總處"
+      table: "113年家庭收支調查報告 所得收入者為單位統計表 第4表（按教育程度別分之人數）"
+      period: "民國113年"
+      # 報告為 114 年 10 月出版，確切日期未查到，填該月最後一天作為保守上限。
+      published_date: "2025-10-31"
+      url: "https://ws.dgbas.gov.tw/001/Upload/463/relfile/11530/235198/125.xls"
+    unit: count
+    categories:
+      - label: "primary school or below"
+        weight: 1904447
+      - label: "junior high school"
+        weight: 2147479
+      - label: "senior high school or vocational high school"
+        weight: 4833865
+      - label: "junior college"
+        weight: 2024362
+      - label: "university or above"
+        weight: 5843113
+
+  household_income:
+    status: ready
+    # 五等分位組依定義各佔 20%。組界取自十等分位分界點的第 2、4、6、8 個
+    # （586,647、882,476、1,220,734、1,711,969 元），label 四捨五入到千元。
+    # 母體是全體家戶，不是股票投資人的家戶。
+    population: "臺灣地區全體家戶，依每戶可支配所得分為戶數五等分位組（113 年家庭收支調查）"
+    source:
+      agency: "行政院主計總處"
+      table: "113年家庭收支調查報告 歷年主要結果表 第7表 戶數十等分位組分界點之可支配所得"
+      period: "民國113年"
+      published_date: "2025-10-31"
+      url: "https://ws.dgbas.gov.tw/001/Upload/463/relfile/11530/235198/Year07.xls"
+    unit: percent
+    categories:
+      - label: "below NT$587,000"
+        weight: 20
+      - label: "between NT$587,000 and NT$882,000"
+        weight: 20
+      - label: "between NT$882,000 and NT$1,221,000"
+        weight: 20
+      - label: "between NT$1,221,000 and NT$1,712,000"
+        weight: 20
+      - label: "above NT$1,712,000"
+        weight: 20
+
+  household_type:
+    status: ready
+    # weight 是戶數，不是人數；母體是全體家戶。
+    population: "臺灣地區全體家戶，按家庭組織型態分（113 年家庭收支調查）"
+    source:
+      agency: "行政院主計總處"
+      table: "113年家庭收支調查報告 戶為單位統計表 第5表 平均每戶家庭收支按家庭組織型態別分（家庭戶數）"
+      period: "民國113年"
+      published_date: "2025-10-31"
+      url: "https://ws.dgbas.gov.tw/001/Upload/463/relfile/11530/235198/73.xls"
+    unit: count
+    categories:
+      - label: "a one-person household"
+        weight: 1446884
+      - label: "a married couple living on their own"
+        weight: 2022375
+      - label: "a single-parent family"
+        weight: 958996
+      - label: "a nuclear family of parents and unmarried children"
+        weight: 2878347
+      - label: "a household of grandparents and grandchildren"
+        weight: 80461
+      - label: "a three-generation family"
+        weight: 995987
+      - label: "a household of another composition"
+        weight: 878971

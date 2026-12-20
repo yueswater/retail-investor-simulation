@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>閒置資金試算</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui,"PingFang TC",sans-serif;color:#183637;background:#f2f5f2;margin:auto;max-width:1050px;padding:4vw 24px;font-variant-numeric:tabular-nums}header{border-top:5px solid #146858;padding-top:16px}h1{font-size:clamp(26px,4vw,42px);margin:4px 0}h2{font-size:21px;margin:0 0 10px}small,p{font-size:14px;color:#516665}section{background:white;border:1px solid #dce6df;border-radius:14px;margin:20px 0;padding:24px}select{font:inherit;color:inherit;background:white;border:1px solid #a5bbb3;padding:8px;border-radius:6px;max-width:100%}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:18px;margin:18px 0}.metric{border-top:2px solid #b2dcd1;padding-top:10px;font-size:14px}.metric b{display:block;color:#0d6655;font-size:23px}.bad,.metric b.bad{color:#ac4321}input{width:100%;accent-color:#116d5c}output{float:right;font-weight:650}label{font-size:14px;display:block}svg{display:block;width:100%;overflow:visible}#plot{margin:12px auto}p:last-child{margin-bottom:0}details{font-size:14px}summary{cursor:pointer}strong{color:#126459}button{background:#e6f4ec;border:none;color:#126459;border-radius:8px;padding:8px 12px;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d09b28}
+</style>
+<header><small>RQ3　／　2025.11.26 – 2026.11.26　／　40 戶模擬帳戶</small><h1>留多少現金，回饋多少才划算？</h1><p>期初本金 4,436.87 萬元。逐戶加總全年最低現金餘額為 763.97 萬元，這筆金額只能事後確認。下列金額均以新臺幣元表示。</p></header>
+<section><h2>01　個人化門檻與客戶損益</h2>
+<label>選擇模型與投入比例的下尾分位數　<select id="model"></select></label>
+<p>模型每日估算應保留的現金占總資產比率。超出門檻後，依各戶歷史上可保留的超額現金比例，設定 0050 目標部位。分位數是估計參數，不能解讀為缺口發生率。</p>
+<p id="band"></p><div class="row" id="result"></div><p id="distribution"></p><p id="funding"></p>
+<details><summary>查看交易與估計假設</summary><p>使用原帳歷史資料逐日估計現金需求第 95 百分位數。投入比例採過去超額現金的可保留比例排序，另加入一個零值。資料不足時不投入。次日按成交量加權均價補足目標，假設必要時可當日賣出以支應原始交易。未填補的缺口以零利率墊付，不能視為可直接執行。期末按收盤價評價，含股利與已發生費稅，未計個人所得稅。</p></details></section>
+<section><h2>02　補貼與損益兩平</h2><p>以下參與率和費率皆為情境假設。未補貼與補貼後的參與者假設隨機取自同一批可成交帳戶，每戶首次成交領一次回饋。</p>
+<div class="row" id="controls"></div><button id="reset">重設情境</button>
+<div class="row" id="payout"></div><p id="hint"></p><p>機構貢獻為分得的新增經紀手續費，扣除補貼及估算的存款收益損失，未計固定開發與維運成本。損失基礎採尚未回收的淨現金支出，按日曆日加權。比較基準為同樣提供提醒但無回饋。</p></section>
+<section><h2>03　全體採同一門檻會如何？</h2><p>這是獨立的反事實比較。所有帳戶從期初開始，超過共同門檻的金額全數列為目標部位。圖中橫軸為現金保留比率，縱軸為需要變現的戶數。</p>
+<div id="plot"></div><label>現金保留門檻 <output id="ratio"></output><input id="theta" type="range" min="0" max="1000" value="900"></label><div class="row" id="fixed"></div><p id="warning"></p></section>
+<script>
+const S=__SUMMARY__,C=__CURVE__,el=id=>document.getElementById(id),fmt=x=>x.toLocaleString('zh-TW',{maximumFractionDigits:2}),pct=x=>(100*x).toFixed(2)+'%', tile=(t,n)=>'<div class="metric">'+t+'<b class="'+(n<0?'bad':'')+'">'+(typeof n==='number'?fmt(n):n)+'</b></div>';
+const opts=[['p0','無回饋參與率',25,100,1,'%'],['p','有回饋參與率',50,100,1,'%'],['bonus','每戶回饋',100,1000,5,' 元'],['share','手續費分得比例',50,100,1,'%'],['spread','年存款收益損失率',0,2,.01,'%']];
+for(let k in S) el('model').add(new Option(k,k));
+for(let [id,t,v,m,step] of opts)el('controls').insertAdjacentHTML('beforeend','<label>'+t+'<output id="o'+id+'"></output><input id="'+id+'" type="range" min="0" max="'+m+'" value="'+v+'" step="'+step+'"></label>');
+function update(){
+let s=S[el('model').value], [base,p,b,share,spread]=opts.map(([id,t,v,m,step,u])=>{let x=+el(id).value;el('o'+id).textContent=x+u;return id==='bonus'?x:x/100});
+el('band').textContent='各戶逐日保留門檻中位數為總資產的 '+pct(s.median)+'，中間一半介於 '+pct(s.lower)+' 至 '+pct(s.upper)+'。有正目標部位時，投入比例中位數為超額現金的 '+pct(s.portion)+'。這組排序規則至少需要 '+s.min_obs+' 筆已有後續餘額的歷史超額紀錄。';
+el('result').innerHTML=tile('客戶合計新增損益',s.extra_gain)+tile('經紀手續費增額',s.fees)+tile('平均最大回撤',s.mdd.toFixed(2)+'%')+tile('需賣出 0050',s.need_sale+' 戶');
+el('distribution').textContent='假設全數接受，'+s.winners+' 戶多賺、'+s.losers+' 戶少賺、'+(40-s.winners-s.losers)+' 戶持平。若期末全數賣出，客戶合計新增損益為 '+fmt(s.extra_after_exit)+' 元。';
+el('funding').textContent='若完全不變現，各戶最大缺口合計 '+fmt(s.hold)+' 元。允許變現後仍有 '+s.unfunded+' 戶資金不足。';el('funding').className=s.unfunded?'bad':'';
+let net=share*s.fees-spread*s.deposit_years,sub=s.participants*b,gain=p*(net-sub),diff=gain-base*net;
+el('payout').innerHTML=tile('客戶預期增益含回饋',p*(s.extra_gain+sub))+tile('補貼成本',p*sub)+tile('機構相較原帳貢獻',gain)+tile('回饋相較僅提醒增益',diff);
+el('hint').textContent=net<=0?'在這組分潤和存款收益假設下，新增手續費不足以產生正貢獻。':net<=sub||base*net>net-sub?'即使全部參與，也無法靠增加參與率收回補貼。':'回本所需參與率為 '+pct(base*net/(net-sub))+'。'+(p>base?'在目前參與率下，補貼上限約為每戶 '+(net*(p-base)/(p*s.participants)).toFixed(2)+' 元。':'');
+}
+function plot(){let i=+el('theta').value,s=C[i],x=40+.8*i;
+el('ratio').textContent=(i/10).toFixed(1)+'%';
+el('plot').innerHTML='<svg viewBox="0 0 880 190" role="img" aria-label="共同門檻與需要變現的戶數">'+[0,10,20,30,40].map(n=>'<path stroke="#dae7de" d="M40 '+(155-3.5*n)+'h800"/><text font-size="15" x="8" y="'+(160-3.5*n)+'">'+n+'</text>').join('')+'<polyline fill="none" stroke="#106a56" stroke-width="3" points="'+C.map((r,j)=>(40+.8*j)+','+(155-r[0]*3.5)).join(' ')+'"/><path stroke="#c46b29" stroke-width="2" d="M'+x+' 10 V155"/><circle fill="#c46b29" cx="'+x+'" cy="'+(155-s[0]*3.5)+'" r="5"/>'+[0,25,50,75,100].map(n=>'<text font-size="15" x="'+(40+8*n)+'" y="181" text-anchor="middle">'+n+'%</text>').join('')+'</svg>';
+el('fixed').innerHTML=tile('需變現',s[0]+' 戶')+tile('客戶新增損益',s[1])+tile('經紀手續費增額',s[2])+tile('變現後仍有缺口',s[3]+' 戶');
+el('warning').textContent=s[3]?'此門檻需要外部資金墊付，損益僅供壓力測試。':'本期變現後無缺口，未來仍可能發生。';el('warning').className=s[3]?'bad':''}
+el('reset').onclick=()=>{for(let [id,t,v] of opts)el(id).value=v;update()};document.oninput=e=>e.target.id==='theta'?plot():update();el('model').onchange=update;update();plot();
+</script></html>

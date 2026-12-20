@@ -1,0 +1,36 @@
+provider: openai
+model: gpt-6.1-terra
+endpoint: https://api.openai.com/v1/responses
+reasoning_effort: low  # not read by the C code; set OPENAI_REASONING_EFFORT in .env (default low)
+structured_outputs: true
+max_concurrent_requests: 5
+request_timeout_seconds: 120
+
+pricing:
+  input_usd_per_million_tokens: 1.00
+  output_usd_per_million_tokens: 5.00
+
+# 各模型的單價（美元／每百萬 token）。./mac.sh 在 real 模式會依 OPENAI_MODEL 查這張表，
+# 把數字交給 C 程式計算每次呼叫的花費與預算上限。表裡沒有的模型不能跑付費回測。
+# 2026-11-28 的數字取自第三方整理的價目，還沒有和 OpenAI 官方價目頁核對；
+# 正式跑之前請核對，並以小量測試後帳單上的實際扣款為準。
+pricing_by_model:
+  gpt-6.1-terra:
+    input_usd_per_million_tokens: 1.00
+    output_usd_per_million_tokens: 5.00
+  gpt-6-luna:
+    input_usd_per_million_tokens: 0.10
+    output_usd_per_million_tokens: 0.50
+  # 模型名稱以 claude- 開頭時，C 程式改呼叫 Anthropic Messages API，金鑰讀 ANTHROPIC_API_KEY。
+  # 2026-12-03 對過 Anthropic 官方價目頁。這是單次輸入 10 萬 token 以內的價格（超過是 0.50／2.50），
+  # 本研究每次約 5 千 token。
+  claude-haiku-5-5:
+    input_usd_per_million_tokens: 0.10
+    output_usd_per_million_tokens: 0.50
+
+budget:
+  max_total_cost_usd: 10.00
+  max_requests: 300  # a full run is 242 trading days; 100 stopped it at day 101
+  max_concurrent_requests: 5
+  stop_on_budget_exceeded: true
+  dry_run_default: true

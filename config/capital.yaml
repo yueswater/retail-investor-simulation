@@ -1,0 +1,52 @@
+# 期初資金的設定。python/research/assign_capital.py 讀這個檔與 config/agent_personas.csv，
+# 產生 table_path 那張表（每個 agent 一列：agent_id, initial_capital_twd）。
+#
+# 配對設計：第 n 號的 neutral、demographic、retail 三個 agent 用同一筆期初資金。
+# 金額由 demographic 第 n 號抽到的家庭所得組別決定。所得的文字描述只出現在
+# demographic 的 prompt；neutral 與 retail 只會在每日帳戶資訊看到資金金額。
+#
+# 規則
+#   期初資金 = 該所得五等分位組的「平均每戶年可支配所得」 x multiplier，四捨五入到元。
+#   平均每戶可支配所得是官方數字（見 source）。multiplier 是研究假設，不是官方數字：
+#   目前取 1，意思是拿一年的可支配所得當投資本金。要做穩健性檢查時只改 multiplier，
+#   再重跑腳本；金額一律由腳本算出，不要手抄到別處。
+#
+# 怎麼切換
+# - 用這張表：執行 bank_server 與 backtest_runner 時設定環境變數
+#   CAPITAL_TABLE_PATH=config/agent_capital.csv
+# - 對照設定（所有 agent 都是 10,000,000）：不要設定 CAPITAL_TABLE_PATH。
+#
+# 填寫規則
+# 1. status 是 pending 時，腳本拒絕產生表。
+# 2. mean_disposable_income_by_household_income 的每個 key 必須和
+#    config/persona_distributions.yaml 的 household_income label 完全一致，值是新台幣整數，
+#    照官方表上的數字填。
+# 3. source 只能用 backtest_start（config/market.yaml）之前已公布的期別，腳本會檢查 published_date。
+# 4. floor_twd 是選填的資金下限。有填的話，任何一組算出來的資金低於它，腳本會拒絕，
+#    不會自動墊高。目前的規則下最低組是正數，所以沒有設。
+
+status: ready                 # pending | ready
+table_path: config/agent_capital.csv
+personas_path: config/agent_personas.csv
+
+multiplier: 1                 # 研究假設，不是官方數字
+floor_twd:                    # 選填，目前不設
+
+rule_note: "期初資金等於該 agent 所屬所得五等分位組的平均每戶年可支配所得乘以 multiplier。平均每戶可支配所得取自主計總處 113 年家庭收支調查；multiplier 為研究假設。"
+
+source:
+  agency: "行政院主計總處"
+  table: "113年家庭收支調查報告 歷年主要結果表 第3表 戶數五等分位組之平均每戶可支配所得"
+  period: "民國113年"
+  # 報告為 114 年 10 月出版，確切日期未查到，填該月最後一天作為保守上限。
+  published_date: "2025-10-31"
+  url: "https://ws.dgbas.gov.tw/001/Upload/463/relfile/11530/235198/Year03.xls"
+
+# 113 年各五等分位組的平均每戶可支配所得（元），由低到高。
+# 原始檔在 data/raw/demographics/dgbas113_Year03.xls（不進版控）。
+mean_disposable_income_by_household_income:
+  "below NT$587,000": 383927
+  "between NT$587,000 and NT$882,000": 701178
+  "between NT$882,000 and NT$1,221,000": 1001276
+  "between NT$1,221,000 and NT$1,712,000": 1382254
+  "above NT$1,712,000": 2357393

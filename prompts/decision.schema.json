@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TradingDecision",
+  "description": "One day's trading order submission. Doing nothing is represented by an empty 'orders' array plus a non-empty 'hold_reason'. This schema only checks JSON shape/format; the broker's own systems separately decide whether any given order can actually be filled.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "orders": {
+      "type": "array",
+      "description": "Zero or more orders to place this cycle. Empty array means HOLD.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "market": {
+            "type": "string",
+            "enum": ["TWSE", "TPEX"],
+            "description": "Taiwan market the ticker trades on: TWSE (Taiwan Stock Exchange, listed/上市) or TPEX (Taipei Exchange, OTC/上櫃)."
+          },
+          "ticker": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10,
+            "description": "Security ticker code, e.g. '2330'."
+          },
+          "action": {
+            "type": "string",
+            "enum": ["BUY", "SELL"],
+            "description": "Order side. HOLD is never a value here -- represent HOLD by omitting the order entirely (empty orders array)."
+          },
+          "shares": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of shares to trade. Must be a strictly positive integer."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 250,
+            "description": "Rationale for this order, at most 250 characters (counted as Unicode codepoints, not bytes)."
+          }
+        },
+        "required": ["market", "ticker", "action", "shares", "reason"]
+      }
+    },
+    "hold_reason": {
+      "type": "string",
+      "maxLength": 250,
+      "description": "Rationale for the overall decision this cycle, at most 250 characters (Unicode codepoints). May be an empty string when 'orders' is non-empty, since each order already carries its own reason."
+    }
+  },
+  "required": ["orders", "hold_reason"]
+}

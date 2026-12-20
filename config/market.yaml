@@ -1,0 +1,21 @@
+backtest_start: 2025-11-26
+backtest_end: 2026-11-26
+warmup_start: 2025-01-02
+market_timezone: Asia/Taipei
+
+memory_probe_periods:
+  period_a:
+    start: 2025-11-26
+    end: 2026-05-31
+  buffer:
+    start: 2026-06-01
+    end: 2026-06-30
+  period_b:
+    start: 2026-07-01
+    end: 2026-11-26
+
+# Eligibility mode for Phase 5 backtest execution: data/metadata/quality_report_events.json
+# shows the official can_buy/can_sell columns are NEVER True in this delivery (only
+# False/NULL) -- strict mode would therefore never execute any order. Use "baseline"
+# for the first runnable backtest and report strict-mode results separately.
+tradable_eligibility_mode: baseline  # baseline | strict
